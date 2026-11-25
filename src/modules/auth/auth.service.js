@@ -1,4 +1,4 @@
-import { createLoginCredential, generateEncryption, generateHash, verifyPassword, ConflictException, NotFoundException } from "../../common/utils/index.js"
+import { createLoginCredential, generateEncryption, generateHash, verifyPassword, ConflictException, UnauthorizedException } from "../../common/utils/index.js"
 import { createUser, findUserByEmail } from "./auth.repository.js"
 
 export const signup = async (input) => {
@@ -9,22 +9,28 @@ export const signup = async (input) => {
         throw ConflictException({ message: "Email is exist" })
     }
 
-
-    const user = await createUser({
-        name,
-        email,
-        password: await generateHash({ plaintext: password }),
-        phone: generateEncryption(phone),
-        gender
-    })
-    return user
+    try {
+        const user = await createUser({
+            name,
+            email,
+            password: await generateHash({ plaintext: password }),
+            phone: phone ? generateEncryption(phone) : undefined,
+            gender
+        })
+        return user
+    } catch (error) {
+        if (error.code === 11000) {
+            throw ConflictException({ message: "Email is exist" })
+        }
+        throw error
+    }
 }
 
 export const login = async (input, issuer) => {
     const { email, password } = input
     const user = await findUserByEmail({ email, select: "+password" })
-    if (!user) throw NotFoundException("Invalid Login")
+    if (!user) throw UnauthorizedException({ message: "Invalid Login" })
     const isPasswordMatch = await verifyPassword({ plaintext: password, storedHash: user.password })
-    if (!isPasswordMatch) NotFoundException("Invalid Login")
+    if (!isPasswordMatch) throw UnauthorizedException({ message: "Invalid Login" })
     return createLoginCredential(user, issuer)
 }

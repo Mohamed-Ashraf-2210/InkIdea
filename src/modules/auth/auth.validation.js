@@ -10,9 +10,11 @@ export const signupSchema = Joi.object({
     email: Joi.string()
         .trim()
         .email()
-        .required(),
+        .required()
+        .lowercase(),
     password: Joi.string()
         .min(8)
+        .pattern(/^(?=.*[A-Z])(?=.*\d).+$/)
         .required(),
     gender: Joi.string()
         .trim()

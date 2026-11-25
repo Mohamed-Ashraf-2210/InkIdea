@@ -1,6 +1,6 @@
 import { create, findOne, UserModel } from "../../db/index.js"
 
-export const findUserByEmail = async ({ email, select = "" } = {}) => {
+export const findUserByEmail = ({ email, select = "" } = {}) => {
     return findOne({
         filter: { email },
         select,
@@ -8,7 +8,7 @@ export const findUserByEmail = async ({ email, select = "" } = {}) => {
     })
 }
 
-export const createUser = async (data) => {
+export const createUser = (data) => {
     return create({
         data,
         model: UserModel
