@@ -31,7 +31,8 @@ export const loginSchema = Joi.object({
     email: Joi.string()
         .trim()
         .email()
-        .required(),
+        .required()
+        .lowercase(),
     password: Joi.string()
         .min(8)
         .required()
