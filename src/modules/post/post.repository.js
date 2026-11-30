@@ -1,8 +1,38 @@
-import { create, PostModel } from "../../db/index.js"
+import { create, findAll, findById, PostModel } from "../../db/index.js"
 
 export const createPostRepo = (data) => {
     return create({
         data,
+        model: PostModel
+    })
+}
+
+export const getAllPostsRepo = () => {
+    return findAll({
+        select: "title content media author createdAt updatedAt",
+        options: {
+            populate: {
+                path: "author",
+                select: "name profilePicture"
+            },
+            sort: {
+                createdAt: -1
+            }
+        },
+        model: PostModel
+    })
+}
+
+export const getPostByIdRepo = ({ postId }) => {
+    return findById({
+        id: postId,
+        select: "title content media author createdAt updatedAt",
+        options: {
+            populate: {
+                path: "author",
+                select: "name profilePicture"
+            }
+        },
         model: PostModel
     })
 }
