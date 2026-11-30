@@ -1,5 +1,5 @@
 import { successResponse } from "../../common/utils/index.js"
-import { createPost, getAllPosts, getPostById } from "./post.service.js"
+import { createPost, deletePost, getAllPosts, getPostById, updatePost } from "./post.service.js"
 
 export const createPostController = async (req, res) => {
     const post = await createPost({ input: req.body, author: req.user._id })
@@ -22,5 +22,40 @@ export const getPostByIdController = async (req, res) => {
         res,
         message: "Post fetched successfully",
         data: post
+    })
+}
+
+export const updatePostController = async (req, res) => {
+    const { postId } = req.params
+    console.log({
+        postId,
+        userId: req.user._id,
+        input: req.body
+    });
+
+    const post = await updatePost({
+        postId,
+        userId: req.user._id,
+        input: req.body
+    })
+
+    return successResponse({
+        res,
+        message: "Post updated successfully",
+        data: post
+    })
+}
+
+export const deletePostController = async (req, res) => {
+    const { postId } = req.params;
+
+    await deletePost({
+        postId,
+        userId: req.user._id
+    })
+
+    return successResponse({
+        res,
+        message: "Post deleted successfully"
     })
 }

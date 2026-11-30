@@ -1,5 +1,6 @@
-import { createPostRepo, getAllPostsRepo, getPostByIdRepo } from "./post.repository.js"
-import { NotFoundException } from "../../common/utils/response/index.js"
+import { createPostRepo, deletePostRepo, getAllPostsRepo, getPostByIdForUpdateRepo, getPostByIdRepo, updatePostRepo } from "./post.repository.js"
+import { ForbiddenException, NotFoundException } from "../../common/utils/index.js"
+
 export const createPost = async ({ input, author }) => {
     const post = await createPostRepo({
         ...input,
@@ -13,12 +14,61 @@ export const getAllPosts = async () => {
     return posts
 }
 
+const checkPostIsExist = (post) => {
+    if (!post) {
+        throw NotFoundException({ message: "Post not found" })
+    }
+}
+const checkIfUserIsOwnerThisPost = ({ userId, authorId }) => {
+    if (userId !== authorId) {
+        throw ForbiddenException({ message: "You are not allowed to modify this post" })
+    }
+}
+
 export const getPostById = async ({ postId }) => {
     const post = await getPostByIdRepo({ postId })
-    if (!post) {
-        throw NotFoundException({
-            message: "Post not found"
-        })
-    }
+    checkPostIsExist(post)
     return post
-};
+}
+
+const getPostAndCheckOwner = async ({ postId, userId }) => {
+    const post = await getPostByIdForUpdateRepo({ postId })
+    checkPostIsExist(post)
+    checkIfUserIsOwnerThisPost({ userId: String(userId), authorId: String(post.author) })
+    return post
+}
+
+export const updatePost = async ({ postId, userId, input }) => {
+    const post = await getPostAndCheckOwner({
+        postId,
+        userId
+    })
+
+    const updatedData = {
+        ...post.toObject(),
+        ...input
+    }
+
+    const hasContent = Boolean(updatedData.content?.trim())
+    const hasMedia = Boolean(updatedData.media?.length)
+
+    if (!hasContent && !hasMedia) {
+        throw new Error("Post must contain text or at least one media item");
+    }
+
+    return updatePostRepo({
+        post,
+        data: input
+    })
+}
+
+export const deletePost = async ({ postId, userId }) => {
+    const post = await getPostAndCheckOwner({
+        postId,
+        userId
+    })
+
+    await deletePostRepo(post)
+
+    return post
+}

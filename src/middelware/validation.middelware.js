@@ -1,12 +1,23 @@
 import { BadRequestException } from "../common/utils/index.js"
 
-export const vaildationMiddelware = (schema) => {
+export const vaildationMiddelware = (
+    schema,
+    source = "body"
+) => {
     return (req, _res, next) => {
-        const { error, value } = schema.validate(req.body, {
+        const { error, value } = schema.validate(req[source], {
             abortEarly: false
         })
-        if (error) throw BadRequestException({ message: "Validation Error" })
-        req.body = value
+
+        if (error) {
+            throw BadRequestException({
+                message: "Validation Error",
+                cause: error
+            })
+        }
+
+        req[source] = value
+
         next()
     }
 }

@@ -36,3 +36,21 @@ export const getPostByIdRepo = ({ postId }) => {
         model: PostModel
     })
 }
+
+export const getPostByIdForUpdateRepo = ({ postId }) => {
+    return findById({
+        id: postId,
+        select: "title content media author",
+        model: PostModel
+    })
+}
+
+export const updatePostRepo = async ({ post, data }) => {
+    Object.assign(post, data)
+
+    return post.save()
+}
+
+export const deletePostRepo = (post) => {
+    return post.deleteOne()
+}

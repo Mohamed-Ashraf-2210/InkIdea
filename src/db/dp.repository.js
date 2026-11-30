@@ -1,12 +1,16 @@
+const validateModel = (model) => {
+    if (!model) {
+        throw new Error("Model is required")
+    }
+}
+
 export const findOne = ({
     filter = {},
     select = "",
     options = {},
     model
 } = {}) => {
-    if (!model) {
-        throw new Error("Model is required")
-    }
+    validateModel(model)
     const query = model.findOne(filter).select(select)
     if (options?.lean) {
         query.lean(options.lean)
@@ -23,9 +27,7 @@ export const findById = ({
     options = {},
     model
 } = {}) => {
-    if (!model) {
-        throw new Error("Model is required")
-    }
+    validateModel(model)
     const query = model.findById(id).select(select)
     if (options?.lean) {
         query.lean(options.lean)
@@ -35,15 +37,14 @@ export const findById = ({
     }
     return query.exec()
 }
+
 export const findAll = ({
     filter = {},
     select = "",
     options = {},
     model
 } = {}) => {
-    if (!model) {
-        throw new Error("Model is required")
-    }
+    validateModel(model)
     const query = model.find(filter).select(select)
     if (options?.lean) {
         query.lean(options.lean)
@@ -62,9 +63,7 @@ export const create = ({
     data,
     model
 } = {}) => {
-    if (!model) {
-        throw new Error("Model is required")
-    }
+    validateModel(model)
     if (!data) {
         throw new Error("Data is required")
     }

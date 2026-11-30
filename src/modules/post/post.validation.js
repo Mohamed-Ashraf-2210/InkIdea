@@ -12,7 +12,7 @@ const mediaSchema = Joi.object({
         .trim()
         .uri()
         .required()
-}).unknown(false)
+})
 
 
 export const createPostSchema = Joi.object({
@@ -30,20 +30,19 @@ export const createPostSchema = Joi.object({
         .array()
         .items(mediaSchema)
         .optional()
-}).unknown(false)
-    .custom((value, helpers) => {
-        const hasContent = Boolean(value.content?.trim());
-        const hasMedia = Boolean(value.media?.length);
+}).custom((value, helpers) => {
+    const hasContent = Boolean(value.content?.trim());
+    const hasMedia = Boolean(value.media?.length);
 
-        if (!hasContent && !hasMedia) {
-            return helpers.error("post.empty");
-        }
+    if (!hasContent && !hasMedia) {
+        return helpers.error("post.empty");
+    }
 
-        return value;
-    })
+    return value;
+})
     .messages({
         "post.empty": "Post must contain text or at least one media item."
-    });
+    })
 
 
 
@@ -53,20 +52,16 @@ export const updatePostSchema = Joi.object({
         .trim()
         .min(1)
         .optional(),
-
     content: Joi
         .string()
         .trim()
         .allow("")
         .optional(),
-
     media: Joi
         .array()
         .items(mediaSchema)
         .optional()
 }).min(1)
-    .unknown(false);
-
 
 export const postIdSchema = Joi.object({
     postId: Joi
@@ -74,4 +69,4 @@ export const postIdSchema = Joi.object({
         .hex()
         .length(24)
         .required()
-}).unknown(false);
+})

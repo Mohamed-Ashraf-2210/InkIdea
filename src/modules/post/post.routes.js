@@ -1,7 +1,7 @@
 import { Router } from "express";
 import { vaildationMiddelware, authentication } from "../../middelware/index.js";
-import { createPostSchema, postIdSchema } from "./post.validation.js";
-import { createPostController, getAllPostsController, getPostByIdController } from "./post.controller.js";
+import { createPostSchema, postIdSchema, updatePostSchema } from "./post.validation.js";
+import { createPostController, deletePostController, getAllPostsController, getPostByIdController, updatePostController } from "./post.controller.js";
 import { TokenTypeEnum } from "../../common/enums/index.js";
 const router = Router()
 
@@ -11,12 +11,27 @@ router.post("/create-post",
     createPostController
 )
 
-router.get("/", getAllPostsController);
+router.get("/", getAllPostsController)
 
 router.get(
     "/:postId",
     vaildationMiddelware(postIdSchema),
     getPostByIdController
-);
+)
+
+router.patch(
+    "/:postId",
+    authentication(),
+    vaildationMiddelware(postIdSchema, "params"),
+    vaildationMiddelware(updatePostSchema),
+    updatePostController
+)
+
+router.delete(
+    "/:postId",
+    authentication(),
+    vaildationMiddelware(postIdSchema, "params"),
+    deletePostController
+)
 
 export default router
