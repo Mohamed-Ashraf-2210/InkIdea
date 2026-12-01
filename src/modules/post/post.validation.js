@@ -7,7 +7,7 @@ const mediaSchema = Joi.object({
         .string()
         .valid(...Object.values(MediaTypeEnum))
         .required(),
-    uri: Joi
+    url: Joi
         .string()
         .trim()
         .uri()

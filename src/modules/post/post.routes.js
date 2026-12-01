@@ -15,7 +15,7 @@ router.get("/", getAllPostsController)
 
 router.get(
     "/:postId",
-    vaildationMiddelware(postIdSchema),
+    vaildationMiddelware(postIdSchema, "params"),
     getPostByIdController
 )
 

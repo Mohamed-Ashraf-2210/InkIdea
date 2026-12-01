@@ -11,6 +11,7 @@ export const getAllPostsRepo = () => {
     return findAll({
         select: "title content media author createdAt updatedAt",
         options: {
+            lean: true,
             populate: {
                 path: "author",
                 select: "name profilePicture"

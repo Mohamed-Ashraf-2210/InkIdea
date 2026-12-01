@@ -1,5 +1,5 @@
 import { createPostRepo, deletePostRepo, getAllPostsRepo, getPostByIdForUpdateRepo, getPostByIdRepo, updatePostRepo } from "./post.repository.js"
-import { ForbiddenException, NotFoundException } from "../../common/utils/index.js"
+import { BadRequestException, ForbiddenException, NotFoundException } from "../../common/utils/index.js"
 
 export const createPost = async ({ input, author }) => {
     const post = await createPostRepo({
@@ -53,7 +53,7 @@ export const updatePost = async ({ postId, userId, input }) => {
     const hasMedia = Boolean(updatedData.media?.length)
 
     if (!hasContent && !hasMedia) {
-        throw new Error("Post must contain text or at least one media item");
+        throw BadRequestException("Post must contain text or at least one media item");
     }
 
     return updatePostRepo({
