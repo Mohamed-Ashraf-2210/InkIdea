@@ -1,8 +1,11 @@
-import { Router } from "express";
-import { vaildationMiddelware, authentication } from "../../middelware/index.js";
-import { createPostSchema, postIdSchema, updatePostSchema } from "./post.validation.js";
-import { createPostController, deletePostController, getAllPostsController, getPostByIdController, updatePostController } from "./post.controller.js";
-import { TokenTypeEnum } from "../../common/enums/index.js";
+import { Router } from "express"
+import { vaildationMiddelware, authentication } from "../../middelware/index.js"
+import { createPostSchema, postIdSchema, updatePostSchema } from "./post.validation.js"
+import {
+    createPostController, deletePostController, getAllPostsController,
+    getPostByIdController, updatePostController
+} from "./post.controller.js"
+import { TokenTypeEnum } from "../../common/enums/index.js"
 const router = Router()
 
 router.post("/create-post",

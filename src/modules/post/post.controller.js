@@ -27,11 +27,6 @@ export const getPostByIdController = async (req, res) => {
 
 export const updatePostController = async (req, res) => {
     const { postId } = req.params
-    console.log({
-        postId,
-        userId: req.user._id,
-        input: req.body
-    });
 
     const post = await updatePost({
         postId,

@@ -1,8 +1,8 @@
 import express from 'express'
-import { PORT } from '../config/config.service.js';
-import { connectDB } from './db/index.js';
-import { globalErrorHandling } from './common/utils/index.js';
-import { authRouter, userRouter, postRouter } from './modules/index.js';
+import { PORT } from '../config/config.service.js'
+import { connectDB } from './db/index.js'
+import { globalErrorHandling } from './common/utils/index.js'
+import { authRouter, userRouter, postRouter, commentRouter } from './modules/index.js'
 
 async function bootstrap() {
     const app = express()
@@ -13,6 +13,7 @@ async function bootstrap() {
     app.use('/auth', authRouter)
     app.use('/user', userRouter)
     app.use('/post', postRouter)
+    app.use('/comment', commentRouter)
     app.use('{/*dummy}', (req, res) => {
         res.status(404).json({ message: "Invalid app routing" })
     })

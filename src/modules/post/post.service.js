@@ -1,5 +1,5 @@
 import { createPostRepo, deletePostRepo, getAllPostsRepo, getPostByIdForUpdateRepo, getPostByIdRepo, updatePostRepo } from "./post.repository.js"
-import { BadRequestException, ForbiddenException, NotFoundException } from "../../common/utils/index.js"
+import { checkEntityIsExist, BadRequestException, ForbiddenException, NotFoundException } from "../../common/utils/index.js"
 
 export const createPost = async ({ input, author }) => {
     const post = await createPostRepo({
@@ -14,11 +14,6 @@ export const getAllPosts = async () => {
     return posts
 }
 
-const checkPostIsExist = (post) => {
-    if (!post) {
-        throw NotFoundException({ message: "Post not found" })
-    }
-}
 const checkIfUserIsOwnerThisPost = ({ userId, authorId }) => {
     if (userId !== authorId) {
         throw ForbiddenException({ message: "You are not allowed to modify this post" })
@@ -27,13 +22,13 @@ const checkIfUserIsOwnerThisPost = ({ userId, authorId }) => {
 
 export const getPostById = async ({ postId }) => {
     const post = await getPostByIdRepo({ postId })
-    checkPostIsExist(post)
+    checkEntityIsExist({ entity: post, entityName: "Post" })
     return post
 }
 
 const getPostAndCheckOwner = async ({ postId, userId }) => {
     const post = await getPostByIdForUpdateRepo({ postId })
-    checkPostIsExist(post)
+    checkEntityIsExist({ entity: post, entityName: "Post" })
     checkIfUserIsOwnerThisPost({ userId: String(userId), authorId: String(post.author) })
     return post
 }
