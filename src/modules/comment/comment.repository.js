@@ -1,4 +1,4 @@
-import { create, findAll, findById } from "../../db/dp.repository.js"
+import { create, findAll, findById, findByIdAndUpdate } from "../../db/dp.repository.js"
 import { CommentModel } from "../../db/index.js"
 
 export const createCommentRepo = async (data) => {
@@ -26,6 +26,36 @@ export const getCommentsByPostIdRepo = async (postId) => {
             },
             lean: true,
             sort: { createdAt: 1 }
+        }
+    })
+}
+
+export const updateCommentRepo = async ({ commentId, data }) => {
+    return findByIdAndUpdate({
+        id: commentId,
+        data: data,
+        model: CommentModel,
+        options: {
+            populate: {
+                path: "author",
+                select: "name profilePicture"
+            },
+            lean: true
+        }
+    })
+}
+
+
+export const deleteCommentRepo = async (commentId) => {
+    return findByIdAndUpdate({
+        id: commentId,
+        data: {
+            content: "Comment deleted",
+            isDeleted: true
+        },
+        model: CommentModel,
+        options: {
+            lean: true
         }
     })
 }

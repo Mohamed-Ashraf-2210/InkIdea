@@ -69,3 +69,28 @@ export const create = ({
     }
     return model.create(data)
 }
+
+export const findByIdAndUpdate = ({
+    id,
+    data = {},
+    select = "",
+    options = {},
+    model
+} = {}) => {
+    validateModel(model)
+    const query = model.findByIdAndUpdate(id, data, {
+        new: true,
+        runValidators: true,
+        ...options
+    }).select(select)
+    if (options?.lean) {
+        query.lean(options.lean)
+    }
+    if (options?.populate) {
+        query.populate(options.populate)
+    }
+    if (options?.sort) {
+        query.sort(options.sort);
+    }
+    return query.exec()
+}

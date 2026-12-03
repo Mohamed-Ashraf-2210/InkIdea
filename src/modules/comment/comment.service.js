@@ -1,8 +1,9 @@
 import { BadRequestException, checkEntityIsExist } from "../../common/utils/index.js"
 import { getPostByIdRepo } from "../post/post.repository.js"
 import {
-    createCommentRepo, getCommentByIdRepo,
-    getCommentsByPostIdRepo
+    createCommentRepo, deleteCommentRepo, getCommentByIdRepo,
+    getCommentsByPostIdRepo,
+    updateCommentRepo
 } from "./comment.repository.js"
 
 
@@ -29,6 +30,11 @@ export const createComment = async ({
             commentPostId: String(parentComment.post)
         })
     }
+    if (parentComment?.isDeleted) {
+        throw BadRequestException({
+            message: "Cannot reply to a deleted comment"
+        })
+    }
 
     const data = {
         author: authorId,
@@ -42,7 +48,7 @@ export const createComment = async ({
 
 
 const buildCommentsTree = (comments) => {
-    if(!comments) return null
+    if (!comments) return null
     const commentsMap = new Map()
 
     comments.forEach(comment => {
@@ -84,4 +90,51 @@ export const getCommentsByPostId = async ({ postId }) => {
     console.log({ post });
 
     return buildCommentsTree(comments)
+}
+
+
+export const updateComment = async ({
+    commentId,
+    userId,
+    input
+}) => {
+
+    const comment = await getCommentByIdRepo(commentId)
+
+    checkEntityIsExist({ entity: comment, entityName: "Comment" })
+
+    if (comment.isDeleted) {
+        throw BadRequestException({
+            message: "Cannot update a deleted comment"
+        })
+    }
+
+    if (String(comment.author) !== String(userId)) {
+        throw ForbiddenException({
+            message: "You are not allowed to update this comment"
+        })
+    }
+
+    return await updateCommentRepo({ commentId, data: input })
+}
+
+
+export const deleteComment = async ({ commentId, userId }) => {
+    const comment = await getCommentByIdRepo(commentId)
+
+    checkEntityIsExist({ entity: comment, entityName: "Comment" })
+
+    if (comment.isDeleted) {
+        throw BadRequestException({
+            message: "Comment already deleted"
+        })
+    }
+
+    if (String(comment.author) !== String(userId)) {
+        throw ForbiddenException({
+            message: "You are not allowed to delete this comment"
+        })
+    }
+
+    return await deleteCommentRepo(commentId)
 }

@@ -11,3 +11,11 @@ export const createCommentSchema = Joi.object({
         .length(24)
         .optional()
 })
+
+export const updateCommentSchema = Joi.object({
+    content: Joi.string()
+        .trim()
+        .min(1)
+        .max(1000)
+        .required()
+})

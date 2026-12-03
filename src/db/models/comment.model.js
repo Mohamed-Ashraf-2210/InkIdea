@@ -20,6 +20,10 @@ const commentSchema = new mongoose.Schema({
         type: mongoose.Schema.Types.ObjectId,
         ref: "Comment",
         default: null
+    },
+    isDeleted: {
+        type: Boolean,
+        default: false
     }
 }, {
     collection: "Comments",
