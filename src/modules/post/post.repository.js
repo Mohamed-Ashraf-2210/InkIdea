@@ -46,8 +46,8 @@ export const getPostByIdForUpdateRepo = (postId) => {
     })
 }
 
-export const updatePostRepo = async ({ post, data }) => {
-    Object.assign(post, data)
+export const updatePostRepo = async ({ post, updatedData }) => {
+    Object.assign(post, updatedData)
     return post.save()
 }
 

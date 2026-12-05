@@ -19,7 +19,6 @@ export const getAllPosts = async () => {
     return posts
 }
 
-
 export const getPostById = async (postId) => {
     const post = await getPostByIdRepo(postId)
     checkEntityIsExist({ entity: post, entityName: "Post" })
@@ -34,10 +33,7 @@ const getPostAndCheckOwner = async ({ postId, userId }) => {
 }
 
 export const updatePost = async ({ postId, userId, input }) => {
-    const post = await getPostAndCheckOwner({
-        postId,
-        userId
-    })
+    const post = await getPostAndCheckOwner({ postId, userId })
 
     const updatedData = {
         ...post.toObject(),
@@ -58,12 +54,7 @@ export const updatePost = async ({ postId, userId, input }) => {
 }
 
 export const deletePost = async ({ postId, userId }) => {
-    const post = await getPostAndCheckOwner({
-        postId,
-        userId
-    })
-
+    const post = await getPostAndCheckOwner({ postId, userId })
     await deletePostRepo(post)
-
     return post
 }

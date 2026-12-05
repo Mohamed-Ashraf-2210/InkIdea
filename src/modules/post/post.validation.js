@@ -1,6 +1,5 @@
 import Joi from "joi";
-import { MediaTypeEnum } from "../../common/enums/media.enum.js";
-
+import { MediaTypeEnum } from "../../common/enums/index.js";
 
 const mediaSchema = Joi.object({
     type: Joi
@@ -13,7 +12,6 @@ const mediaSchema = Joi.object({
         .uri()
         .required()
 })
-
 
 export const createPostSchema = Joi.object({
     title: Joi
@@ -33,18 +31,13 @@ export const createPostSchema = Joi.object({
 }).custom((value, helpers) => {
     const hasContent = Boolean(value.content?.trim());
     const hasMedia = Boolean(value.media?.length);
-
     if (!hasContent && !hasMedia) {
         return helpers.error("post.empty");
     }
-
     return value;
+}).messages({
+    "post.empty": "Post must contain text or at least one media item."
 })
-    .messages({
-        "post.empty": "Post must contain text or at least one media item."
-    })
-
-
 
 export const updatePostSchema = Joi.object({
     title: Joi

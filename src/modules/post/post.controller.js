@@ -11,7 +11,7 @@ export const getAllPostsController = async (req, res) => {
     return successResponse({
         res,
         message: "Posts fetched successfully",
-        data: posts
+        data: { posts }
     })
 }
 
@@ -21,7 +21,7 @@ export const getPostByIdController = async (req, res) => {
     return successResponse({
         res,
         message: "Post fetched successfully",
-        data: post
+        data: { post }
     })
 }
 
@@ -37,7 +37,7 @@ export const updatePostController = async (req, res) => {
     return successResponse({
         res,
         message: "Post updated successfully",
-        data: post
+        data: { post }
     })
 }
 
