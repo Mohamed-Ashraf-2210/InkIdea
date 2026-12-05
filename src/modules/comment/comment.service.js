@@ -1,3 +1,4 @@
+import { ensureParentCommentBelongsToPost } from "../../common/utils/checks/index.js"
 import { BadRequestException, checkEntityIsExist } from "../../common/utils/index.js"
 import { getPostByIdRepo } from "../post/post.repository.js"
 import {
@@ -6,29 +7,19 @@ import {
     updateCommentRepo
 } from "./comment.repository.js"
 
-
-const checkParentCommentBelongsToPost = ({ postId, commentPostId }) => {
-    if (postId !== commentPostId) {
-        throw BadRequestException({ message: "Parent comment does not belong to this post" })
-    }
-}
-
 export const createComment = async ({
     postId,
     authorId,
     input
 }) => {
-    const post = await getPostByIdRepo({ postId })
+    const post = await getPostByIdRepo(postId)
     checkEntityIsExist({ entity: post, entityName: "Post" })
 
     let parentComment = null
     if (input.parentComment) {
         parentComment = await getCommentByIdRepo(input.parentComment)
         checkEntityIsExist({ entity: parentComment, entityName: "Parent comment" })
-        checkParentCommentBelongsToPost({
-            postId: String(postId),
-            commentPostId: String(parentComment.post)
-        })
+        ensureParentCommentBelongsToPost({ postId, commentPostId: parentComment.post })
     }
     if (parentComment?.isDeleted) {
         throw BadRequestException({
@@ -36,14 +27,14 @@ export const createComment = async ({
         })
     }
 
-    const data = {
+    const comment = {
         author: authorId,
         post: postId,
         content: input.content,
         parentComment: parentComment?._id ?? null
     }
 
-    return await createCommentRepo(data)
+    return await createCommentRepo(comment)
 }
 
 
@@ -81,17 +72,12 @@ const buildCommentsTree = (comments) => {
     return commentsTree
 }
 
-export const getCommentsByPostId = async ({ postId }) => {
-    const post = await getPostByIdRepo({ postId: postId })
+export const getCommentsByPostId = async (postId) => {
+    const post = await getPostByIdRepo(postId)
     checkEntityIsExist({ entity: post, entityName: "Post" })
-
     const comments = await getCommentsByPostIdRepo(postId)
-    console.log({ comments });
-    console.log({ post });
-
     return buildCommentsTree(comments)
 }
-
 
 export const updateComment = async ({
     commentId,
@@ -117,7 +103,6 @@ export const updateComment = async ({
 
     return await updateCommentRepo({ commentId, data: input })
 }
-
 
 export const deleteComment = async ({ commentId, userId }) => {
     const comment = await getCommentByIdRepo(commentId)

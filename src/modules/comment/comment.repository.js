@@ -1,9 +1,9 @@
 import { create, findAll, findById, findByIdAndUpdate } from "../../db/dp.repository.js"
 import { CommentModel } from "../../db/index.js"
 
-export const createCommentRepo = async (data) => {
+export const createCommentRepo = async (comment) => {
     return await create({
-        data,
+        data: comment,
         model: CommentModel
     })
 }
@@ -17,7 +17,9 @@ export const getCommentByIdRepo = async (commentId) => {
 
 export const getCommentsByPostIdRepo = async (postId) => {
     return findAll({
-        id: postId,
+        filter: {
+            post: postId
+        },
         model: CommentModel,
         options: {
             populate: {

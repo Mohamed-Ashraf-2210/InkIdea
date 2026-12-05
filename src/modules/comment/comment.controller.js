@@ -15,10 +15,9 @@ export const createCommentController = async (req, res, next) => {
         data: { comment }
     })
 }
+
 export const getCommentsByPostIdController = async (req, res, next) => {
-    const comments = await getCommentsByPostId({
-        postId: req.params.postId
-    })
+    const comments = await getCommentsByPostId(req.params.postId)
 
     return successResponse({
         res,
