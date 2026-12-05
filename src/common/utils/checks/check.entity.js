@@ -1,4 +1,4 @@
-import { NotFoundException } from "./response/error.response.js";
+import { NotFoundException } from "../response/error.response.js"
 
 export const checkEntityIsExist = ({
     entity,

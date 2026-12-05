@@ -12,7 +12,7 @@ export const vaildationMiddelware = (
         if (error) {
             throw BadRequestException({
                 message: "Validation Error",
-                cause: error
+                extra: error
             })
         }
 

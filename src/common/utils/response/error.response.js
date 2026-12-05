@@ -14,9 +14,10 @@ export const globalErrorHandling = (error, _req, res, _next) => {
         statusCode === 500
             ? "Internal Server Error"
             : error.message ?? "Internal Server Error"
-
+    const extra = error.cause?.extra
     return res.status(statusCode).json({
         message,
+        ...(isDevelopment && extra ? { extra } : {}),
         stack: isDevelopment ? error.stack : undefined
     })
 }

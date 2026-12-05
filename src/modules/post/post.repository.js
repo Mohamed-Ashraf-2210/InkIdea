@@ -1,8 +1,8 @@
 import { create, findAll, findById, PostModel } from "../../db/index.js"
 
-export const createPostRepo = (data) => {
+export const createPostRepo = (post) => {
     return create({
-        data,
+        data: post,
         model: PostModel
     })
 }
@@ -24,7 +24,7 @@ export const getAllPostsRepo = () => {
     })
 }
 
-export const getPostByIdRepo = ({ postId }) => {
+export const getPostByIdRepo = (postId) => {
     return findById({
         id: postId,
         select: "title content media author createdAt updatedAt",
@@ -38,7 +38,7 @@ export const getPostByIdRepo = ({ postId }) => {
     })
 }
 
-export const getPostByIdForUpdateRepo = ({ postId }) => {
+export const getPostByIdForUpdateRepo = (postId) => {
     return findById({
         id: postId,
         select: "title content media author",
@@ -48,7 +48,6 @@ export const getPostByIdForUpdateRepo = ({ postId }) => {
 
 export const updatePostRepo = async ({ post, data }) => {
     Object.assign(post, data)
-
     return post.save()
 }
 

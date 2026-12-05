@@ -17,7 +17,7 @@ export const getAllPostsController = async (req, res) => {
 
 export const getPostByIdController = async (req, res) => {
     const { postId } = req.params
-    const post = await getPostById({ postId })
+    const post = await getPostById(postId)
     return successResponse({
         res,
         message: "Post fetched successfully",
