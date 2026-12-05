@@ -1,7 +1,8 @@
-import { Router } from "express";
-import { vaildationMiddelware } from "../../middelware/index.js";
-import { loginSchema, signupSchema } from "./auth.validation.js";
-import { loginController, signupController } from "./auth.controller.js"
+import { Router } from "express"
+import { authentication, vaildationMiddelware } from "../../middelware/index.js"
+import { loginSchema, signupSchema } from "./auth.validation.js"
+import { loginController, routateTokenController, signupController } from "./auth.controller.js"
+import { TokenTypeEnum } from "../../common/enums/index.js"
 const router = Router()
 
 router.post("/signup",
@@ -12,4 +13,9 @@ router.post("/login",
     vaildationMiddelware(loginSchema),
     loginController
 )
+router.get("/rotate-token",
+    authentication(TokenTypeEnum.REFRESH),
+    routateTokenController
+)
+
 export default router

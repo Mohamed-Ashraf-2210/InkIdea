@@ -1,4 +1,7 @@
-import { createLoginCredential, generateEncryption, generateHash, verifyPassword, ConflictException, UnauthorizedException } from "../../common/utils/index.js"
+import {
+    createLoginCredential, generateEncryption, generateHash,
+    verifyPassword, ConflictException, UnauthorizedException
+} from "../../common/utils/index.js"
 import { createUser, findUserByEmail } from "./auth.repository.js"
 
 export const signup = async (input) => {
@@ -32,5 +35,9 @@ export const login = async (input, issuer) => {
     if (!user) throw UnauthorizedException({ message: "Invalid Login" })
     const isPasswordMatch = await verifyPassword({ plaintext: password, storedHash: user.password })
     if (!isPasswordMatch) throw UnauthorizedException({ message: "Invalid Login" })
+    return createLoginCredential(user, issuer)
+}
+
+export const rotateToken = async (user, issuer) => {
     return createLoginCredential(user, issuer)
 }
