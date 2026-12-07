@@ -1,4 +1,5 @@
 import {
+    countPostsRepo,
     createPostRepo, deletePostRepo, getAllPostsRepo,
     getPostByIdForUpdateRepo, getPostByIdRepo, updatePostRepo
 } from "./post.repository.js"
@@ -14,9 +15,57 @@ export const createPost = async ({ input, author }) => {
     return post
 }
 
-export const getAllPosts = async () => {
-    const posts = await getAllPostsRepo()
-    return posts
+export const getAllPosts = async ({
+    page,
+    limit,
+    author,
+    from,
+    to,
+    sortBy,
+    sortOrder
+}) => {
+    const filter = {}
+
+    if (author) {
+        filter.author = author
+    }
+
+    if (from || to) {
+        filter.createdAt = {}
+
+        if (from) {
+            filter.createdAt.$gte = new Date(from)
+        }
+
+        if (to) {
+            const endDate = new Date(to)
+            endDate.setDate(endDate.getDate() + 1)
+            filter.createdAt.$lt = endDate
+        }
+    }
+    
+    const sort = {
+        [sortBy]: sortOrder === "asc" ? 1 : -1
+    }
+
+    const [posts, totalPosts] = await Promise.all([
+        getAllPostsRepo({ filter, page, limit, sort }),
+        countPostsRepo(filter)
+    ])
+
+    const totalPages = Math.ceil(totalPosts / limit)
+
+    return {
+        posts,
+        pagination: {
+            totalPosts,
+            totalPages,
+            currentPage: page,
+            limit,
+            hasNextPage: page < totalPages,
+            hasPreviousPage: page > 1 && totalPages > 0
+        }
+    }
 }
 
 export const getPostById = async (postId) => {

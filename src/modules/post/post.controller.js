@@ -7,7 +7,15 @@ export const createPostController = async (req, res) => {
 }
 
 export const getAllPostsController = async (req, res) => {
-    const posts = await getAllPosts()
+    const posts = await getAllPosts({
+        page: Number(req.query.page ?? 1),
+        limit: Number(req.query.limit ?? 10),
+        author: req.query.author,
+        from: req.query.from,
+        to: req.query.to,
+        sortBy: req.query.sortBy ?? "createdAt",
+        sortOrder: req.query.sortOrder ?? "desc"
+    })
     return successResponse({
         res,
         message: "Posts fetched successfully",

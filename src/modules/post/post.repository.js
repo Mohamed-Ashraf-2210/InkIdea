@@ -7,20 +7,28 @@ export const createPostRepo = (post) => {
     })
 }
 
-export const getAllPostsRepo = () => {
-    return findAll({
+export const getAllPostsRepo = async ({
+    filter = {},
+    page,
+    limit,
+    sort = { createdAt: -1 }
+}) => {
+    const skip = (page - 1) * limit
+
+    return await findAll({
+        filter,
         select: "title content media author createdAt updatedAt",
+        model: PostModel,
         options: {
             lean: true,
             populate: {
                 path: "author",
                 select: "name profilePicture"
             },
-            sort: {
-                createdAt: -1
-            }
-        },
-        model: PostModel
+            skip,
+            limit,
+            sort
+        }
     })
 }
 
@@ -53,4 +61,8 @@ export const updatePostRepo = async ({ post, updatedData }) => {
 
 export const deletePostRepo = (post) => {
     return post.deleteOne()
+}
+
+export const countPostsRepo = async (filter = {}) => {
+    return await PostModel.countDocuments(filter)
 }

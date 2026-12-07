@@ -1,6 +1,6 @@
 import { Router } from "express"
 import { vaildationMiddelware, authentication } from "../../middelware/index.js"
-import { createPostSchema, postIdSchema, updatePostSchema } from "./post.validation.js"
+import { createPostSchema, getPostsSchema, postIdSchema, updatePostSchema } from "./post.validation.js"
 import {
     createPostController, deletePostController, getAllPostsController,
     getPostByIdController, updatePostController
@@ -14,7 +14,10 @@ router.post("/create-post",
     createPostController
 )
 
-router.get("/", getAllPostsController)
+router.get("/",
+    vaildationMiddelware(getPostsSchema),
+    getAllPostsController
+)
 
 router.get(
     "/:postId",
