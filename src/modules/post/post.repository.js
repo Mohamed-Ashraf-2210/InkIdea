@@ -35,7 +35,7 @@ export const getAllPostsRepo = async ({
 export const getPostByIdRepo = (postId) => {
     return findById({
         id: postId,
-        select: "title content media author createdAt updatedAt",
+        select: "title content media author createdAt updatedAt deletedAt",
         options: {
             populate: {
                 path: "author",
@@ -49,7 +49,7 @@ export const getPostByIdRepo = (postId) => {
 export const getPostByIdForUpdateRepo = (postId) => {
     return findById({
         id: postId,
-        select: "title content media author",
+        select: "title content media author deletedAt",
         model: PostModel
     })
 }
@@ -57,10 +57,6 @@ export const getPostByIdForUpdateRepo = (postId) => {
 export const updatePostRepo = async ({ post, updatedData }) => {
     Object.assign(post, updatedData)
     return post.save()
-}
-
-export const deletePostRepo = (post) => {
-    return post.deleteOne()
 }
 
 export const countPostsRepo = async (filter = {}) => {

@@ -27,7 +27,11 @@ const postSchema = new mongoose.Schema({
             trim: true,
             required: true
         }
-    }]
+    }],
+    deletedAt: {
+        type: Date,
+        default: null
+    }
 }, {
     collection: "Posts",
     timestamps: true,
@@ -35,4 +39,6 @@ const postSchema = new mongoose.Schema({
     strictQuery: true,
 })
 
-export const PostModel = mongoose.models.Post || mongoose.model("Post", postSchema)
+export const PostModel =
+    mongoose.models.Post ||
+    mongoose.model("Post", postSchema)

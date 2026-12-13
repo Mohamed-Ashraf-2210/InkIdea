@@ -1,5 +1,5 @@
 import { ensureParentCommentBelongsToPost } from "../../common/utils/checks/index.js"
-import { BadRequestException, checkEntityIsExist } from "../../common/utils/index.js"
+import { BadRequestException, checkEntityIsExist, ForbiddenException } from "../../common/utils/index.js"
 import { getPostByIdRepo } from "../post/post.repository.js"
 import {
     createCommentRepo, deleteCommentRepo, getCommentByIdRepo,

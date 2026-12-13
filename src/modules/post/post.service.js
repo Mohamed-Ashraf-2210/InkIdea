@@ -1,10 +1,11 @@
 import {
     countPostsRepo,
-    createPostRepo, deletePostRepo, getAllPostsRepo,
+    createPostRepo, getAllPostsRepo,
     getPostByIdForUpdateRepo, getPostByIdRepo, updatePostRepo
 } from "./post.repository.js"
 import {
-    checkEntityIsExist, BadRequestException, ensurePostOwnership
+    checkEntityIsExist, BadRequestException, ensurePostOwnership,
+    NotFoundException
 } from "../../common/utils/index.js"
 
 export const createPost = async ({ input, author }) => {
@@ -24,7 +25,9 @@ export const getAllPosts = async ({
     sortBy,
     sortOrder
 }) => {
-    const filter = {}
+    const filter = {
+        deletedAt: null
+    }
 
     if (author) {
         filter.author = author
@@ -43,7 +46,7 @@ export const getAllPosts = async ({
             filter.createdAt.$lt = endDate
         }
     }
-    
+
     const sort = {
         [sortBy]: sortOrder === "asc" ? 1 : -1
     }
@@ -71,6 +74,9 @@ export const getAllPosts = async ({
 export const getPostById = async (postId) => {
     const post = await getPostByIdRepo(postId)
     checkEntityIsExist({ entity: post, entityName: "Post" })
+    if (post.deletedAt != null) {
+        throw NotFoundException({ message: "Post Not Found" })
+    }
     return post
 }
 
@@ -104,6 +110,11 @@ export const updatePost = async ({ postId, userId, input }) => {
 
 export const deletePost = async ({ postId, userId }) => {
     const post = await getPostAndCheckOwner({ postId, userId })
-    await deletePostRepo(post)
-    return post
+    if (post.deletedAt != null) {
+        throw BadRequestException({ message: "Post is already deleted" })
+    }
+    return updatePostRepo({
+        post,
+        updatedData: { deletedAt: new Date() }
+    })
 }
