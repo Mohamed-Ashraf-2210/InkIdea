@@ -19,7 +19,7 @@ export const getAllPostsController = async (req, res) => {
     return successResponse({
         res,
         message: "Posts fetched successfully",
-        data: { posts }
+        data: posts
     })
 }
 

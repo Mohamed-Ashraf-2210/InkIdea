@@ -1,18 +1,27 @@
 import {
-    countPostsRepo,
-    createPostRepo, getAllPostsRepo,
+    countPostsRepo, createPostRepo, getAllPostsRepo,
     getPostByIdForUpdateRepo, getPostByIdRepo, updatePostRepo
 } from "./post.repository.js"
 import {
-    checkEntityIsExist, BadRequestException, ensurePostOwnership,
-    NotFoundException
+    checkEntityIsExist, BadRequestException, ensurePostOwnership, NotFoundException
 } from "../../common/utils/index.js"
 
+const ensurePostIsActive = (post) => {
+    if (post.deletedAt != null) {
+        throw NotFoundException({ message: "Post Not Found" })
+    }
+}
+
+const getActivePostAndEnsureOwnership = async ({ postId, userId }) => {
+    const post = await getPostByIdForUpdateRepo(postId)
+    checkEntityIsExist({ entity: post, entityName: "Post" })
+    ensurePostIsActive(post)
+    ensurePostOwnership({ userId: userId, authorId: post.author })
+    return post
+}
+
 export const createPost = async ({ input, author }) => {
-    const post = await createPostRepo({
-        ...input,
-        author
-    })
+    const post = await createPostRepo({ ...input, author })
     return post
 }
 
@@ -74,21 +83,12 @@ export const getAllPosts = async ({
 export const getPostById = async (postId) => {
     const post = await getPostByIdRepo(postId)
     checkEntityIsExist({ entity: post, entityName: "Post" })
-    if (post.deletedAt != null) {
-        throw NotFoundException({ message: "Post Not Found" })
-    }
-    return post
-}
-
-const getPostAndCheckOwner = async ({ postId, userId }) => {
-    const post = await getPostByIdForUpdateRepo(postId)
-    checkEntityIsExist({ entity: post, entityName: "Post" })
-    ensurePostOwnership({ userId: userId, authorId: post.author })
+    ensurePostIsActive(post)
     return post
 }
 
 export const updatePost = async ({ postId, userId, input }) => {
-    const post = await getPostAndCheckOwner({ postId, userId })
+    const post = await getActivePostAndEnsureOwnership({ postId, userId })
 
     const updatedData = {
         ...post.toObject(),
@@ -109,10 +109,7 @@ export const updatePost = async ({ postId, userId, input }) => {
 }
 
 export const deletePost = async ({ postId, userId }) => {
-    const post = await getPostAndCheckOwner({ postId, userId })
-    if (post.deletedAt != null) {
-        throw BadRequestException({ message: "Post is already deleted" })
-    }
+    const post = await getActivePostAndEnsureOwnership({ postId, userId })
     return updatePostRepo({
         post,
         updatedData: { deletedAt: new Date() }
