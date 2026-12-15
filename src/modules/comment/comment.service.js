@@ -1,10 +1,11 @@
-import { ensureParentCommentBelongsToPost } from "../../common/utils/checks/index.js"
-import { BadRequestException, checkEntityIsExist, ForbiddenException } from "../../common/utils/index.js"
+import {
+    BadRequestException, checkEntityIsExist, ForbiddenException,
+    ensureParentCommentBelongsToPost, ensurePostIsActive
+} from "../../common/utils/index.js"
 import { getPostByIdRepo } from "../post/post.repository.js"
 import {
     createCommentRepo, deleteCommentRepo, getCommentByIdRepo,
-    getCommentsByPostIdRepo,
-    updateCommentRepo
+    getCommentsByPostIdRepo, updateCommentRepo
 } from "./comment.repository.js"
 
 export const createComment = async ({
@@ -14,7 +15,7 @@ export const createComment = async ({
 }) => {
     const post = await getPostByIdRepo(postId)
     checkEntityIsExist({ entity: post, entityName: "Post" })
-
+    ensurePostIsActive(post)
     let parentComment = null
     if (input.parentComment) {
         parentComment = await getCommentByIdRepo(input.parentComment)
@@ -34,7 +35,7 @@ export const createComment = async ({
         parentComment: parentComment?._id ?? null
     }
 
-    return await createCommentRepo(comment)
+    return createCommentRepo(comment)
 }
 
 
@@ -75,6 +76,7 @@ const buildCommentsTree = (comments) => {
 export const getCommentsByPostId = async (postId) => {
     const post = await getPostByIdRepo(postId)
     checkEntityIsExist({ entity: post, entityName: "Post" })
+    ensurePostIsActive(post)
     const comments = await getCommentsByPostIdRepo(postId)
     return buildCommentsTree(comments)
 }
@@ -86,6 +88,10 @@ export const updateComment = async ({
 }) => {
 
     const comment = await getCommentByIdRepo(commentId)
+
+    const post = await getPostByIdRepo(comment.post)
+    checkEntityIsExist({ entity: post, entityName: "Post" })
+    ensurePostIsActive(post)
 
     checkEntityIsExist({ entity: comment, entityName: "Comment" })
 
@@ -106,6 +112,10 @@ export const updateComment = async ({
 
 export const deleteComment = async ({ commentId, userId }) => {
     const comment = await getCommentByIdRepo(commentId)
+
+    const post = await getPostByIdRepo(comment.post)
+    checkEntityIsExist({ entity: post, entityName: "Post" })
+    ensurePostIsActive(post)
 
     checkEntityIsExist({ entity: comment, entityName: "Comment" })
 

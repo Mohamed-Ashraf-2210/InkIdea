@@ -3,14 +3,10 @@ import {
     getPostByIdForUpdateRepo, getPostByIdRepo, updatePostRepo
 } from "./post.repository.js"
 import {
-    checkEntityIsExist, BadRequestException, ensurePostOwnership, NotFoundException
+    checkEntityIsExist, BadRequestException, ensurePostOwnership, ensurePostIsActive
 } from "../../common/utils/index.js"
 
-const ensurePostIsActive = (post) => {
-    if (post.deletedAt != null) {
-        throw NotFoundException({ message: "Post Not Found" })
-    }
-}
+
 
 const getActivePostAndEnsureOwnership = async ({ postId, userId }) => {
     const post = await getPostByIdForUpdateRepo(postId)
